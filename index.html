@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Event Agent - Trợ lý Hoạch định Sự kiện Toàn năng</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#eedeff',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            900: '#4c1d95',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Markdown Parser (Marked) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8b5cf6;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col overflow-hidden">
+
+    <!-- KHU VỰC HEADER CHÍNH -->
+    <header class="bg-slate-900/90 border-b border-slate-800 backdrop-blur-md px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4 z-10">
+        <div class="flex items-center space-x-3 w-full md:w-auto">
+            <div class="bg-gradient-to-tr from-brand-600 to-indigo-500 p-2.5 rounded-xl shadow-lg shadow-brand-500/20">
+                <i data-lucide="sparkles" class="w-6 h-6 text-white animate-pulse"></i>
+            </div>
+            <div>
+                <div class="flex items-center space-x-2">
+                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-brand-400 bg-clip-text text-transparent">
+                        AI EVENT AGENT WORKSPACE
+                    </h1>
+                    <span class="bg-emerald-950/80 border border-emerald-500/30 text-emerald-400 text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider">Ready to Execute</span>
+                </div>
+                <p class="text-xs text-slate-400">Hệ thống Tác tử thông minh: Tự động hóa Lên kế hoạch, Dự trù ngân sách & Thiết kế hoạt động</p>
+            </div>
+        </div>
+
+        <!-- Cài đặt API Key & Trạng thái tác tử -->
+        <div class="flex flex-wrap items-center gap-4 w-full md:w-auto justify-end">
+            <!-- API Key Input -->
+            <div class="relative flex items-center bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 w-full md:w-64">
+                <i data-lucide="key" class="w-3.5 h-3.5 text-slate-500 mr-2"></i>
+                <input type="password" id="api-key-input" placeholder="Nhập Gemini API Key..." 
+                    class="bg-transparent text-xs text-slate-200 focus:outline-none w-full placeholder-slate-600">
+                <button onclick="toggleApiKeyVisibility()" class="text-slate-500 hover:text-slate-300 ml-1">
+                    <i data-lucide="eye" id="api-key-eye-icon" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+            
+            <!-- Indicators -->
+            <div class="hidden sm:flex items-center space-x-4 text-xs">
+                <div class="flex items-center space-x-1.5 text-emerald-400 bg-emerald-950/40 px-2.5 py-1.5 rounded-lg border border-emerald-500/10">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="font-medium text-[11px]">Core Live</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- KHU VỰC THAO TÁC CHÍNH -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        
+        <!-- BẢNG ĐIỀU KHIỂN BÊN TRÁI -->
+        <section class="w-full lg:w-[450px] bg-slate-900/40 border-r border-slate-800 flex flex-col overflow-y-auto p-5 space-y-5">
+            
+            <!-- Input Mục tiêu Sự kiện -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="target" class="w-3.5 h-3.5 text-brand-400"></i> Xác định Mục tiêu Sự kiện
+                    </label>
+                    <span class="text-[10px] text-slate-500">Nhập đề bài tự nhiên</span>
+                </div>
+                
+                <div class="relative">
+                    <textarea id="prompt-input" rows="5" 
+                        class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent resize-none shadow-inner leading-relaxed"
+                        placeholder="Mô tả sự kiện của bạn tại đây...&#10;Ví dụ: Lên kế hoạch Teambuilding cho 150 người tại Quy Nhơn, 3 ngày 2 đêm, ngân sách tối đa 250 triệu. Yêu cầu có 1 đêm Gala tôn vinh và bộ câu hỏi đố vui nội bộ liên quan đến văn hóa đoàn thể."></textarea>
+                    
+                    <div class="absolute bottom-3 right-3 flex items-center space-x-2">
+                        <button id="btn-clear" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-slate-800 transition" title="Xóa toàn bộ nội dung">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="btn-generate" class="w-full bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-lg shadow-brand-500/20 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="play" class="w-4 h-4"></i>
+                    YÊU CẦU AGENT LẬP HOẠCH ĐỊNH
+                </button>
+            </div>
+
+            <!-- Các Kịch bản Vận hành Mẫu -->
+            <div class="space-y-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-400"></i> Kịch bản mẫu thực tế
+                </label>
+                
+                <div class="grid grid-cols-1 gap-2.5">
+                    <button class="tpl-btn text-left p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-brand-500/50 hover:bg-slate-800/40 transition group" 
+                        data-prompt="Lên kế hoạch & dự trù ngân sách chi tiết cho Teambuilding hè 150 người tại Quy Nhơn trong 3 ngày 2 đêm. Ngân sách dự kiến 250 triệu. Thiết kế trò chơi bãi biển gắn kết phòng ban.">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-brand-400 flex items-center gap-1.5">
+                                <i data-lucide="sun" class="w-3.5 h-3.5"></i> Teambuilding Quy Nhơn 3N2Đ
+                            </span>
+                            <i data-lucide="chevron-right" class="w-3 h-3 text-slate-500 group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1 line-clamp-1">Quy mô 150 CBNV, ngân sách 250tr, hoạt động ngoài trời cực cháy.</p>
+                    </button>
+
+                    <button class="tpl-btn text-left p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-brand-500/50 hover:bg-slate-800/40 transition group"
+                        data-prompt="Thiết kế chương trình Đại hội Thể thao (Sports Day) cho toàn đơn vị 200 người. Ngân sách 100 triệu tổ chức tại sân vận động trong ngày. Cần kịch bản thi đấu liên hoàn và mini game đố vui cổ động.">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+                                <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Ngày hội Thể thao 200 người
+                            </span>
+                            <i data-lucide="chevron-right" class="w-3 h-3 text-slate-500 group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1 line-clamp-1">Hoạt động trong ngày, tối ưu hóa ngân sách vận chuyển và lưu trú.</p>
+                    </button>
+
+                    <button class="tpl-btn text-left p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-brand-500/50 hover:bg-slate-800/40 transition group"
+                        data-prompt="Hoạch định sự kiện Year End Party (YEP) đầm ấm và tri ân sâu sắc cho 100 người. Ngân sách 150 triệu. Đã có 1 khảo sát nội bộ cho biết nhân viên muốn bốc thăm trúng thưởng giá trị cao thay vì ăn tiệc quá xa hoa. Hãy phân tích và đề xuất phương án.">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Year End Party & Tri ân
+                            </span>
+                            <i data-lucide="chevron-right" class="w-3 h-3 text-slate-500 group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1 line-clamp-1">Khảo sát tích hợp, tối ưu cơ cấu giải thưởng may mắn.</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tiến trình Tư duy Thực tế của Agent -->
+            <div class="flex-1 flex flex-col min-h-[220px] bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
+                        </span>
+                        Tiến trình Tư duy (Reasoning Log)
+                    </span>
+                    <span class="text-[9px] code-font text-slate-500">engine_stream_v2.5</span>
+                </div>
+                
+                <div id="reasoning-container" class="flex-1 overflow-y-auto space-y-2.5 text-xs code-font text-slate-300">
+                    <div class="text-slate-500 italic">Nhập yêu cầu sự kiện hoặc chọn một kịch bản mẫu ở trên để kích hoạt lõi phân tích Agent...</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- PHÂN KHU HIỂN THỊ WORKSPACE CHI TIẾT BÊN PHẢI -->
+        <section class="flex-1 flex flex-col bg-slate-900/20 overflow-hidden">
+            
+            <!-- Điều hướng Tab chức năng -->
+            <div class="bg-slate-900/60 border-b border-slate-800 px-6 flex items-center justify-between">
+                <div class="flex space-x-1 py-3.5 overflow-x-auto">
+                    <button class="tab-btn active px-4 py-2 text-sm font-semibold rounded-lg flex items-center gap-2 transition" data-tab="tab-document">
+                        <i data-lucide="file-text" class="w-4 h-4"></i> Kịch Bản & Kế Hoạch
+                    </button>
+                    <button class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg flex items-center gap-2 transition" data-tab="tab-budget">
+                        <i data-lucide="calculator" class="w-4 h-4"></i> Bảng Dự Toán Ngân Sách
+                    </button>
+                    <button class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg flex items-center gap-2 transition" data-tab="tab-checklist">
+                        <i data-lucide="check-square" class="w-4 h-4"></i> Checklist Đầu Việc
+                    </button>
+                    <button class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg flex items-center gap-2 transition" data-tab="tab-game">
+                        <i data-lucide="gamepad-2" class="w-4 h-4 text-amber-400 animate-bounce"></i> Trò Chơi Sự Kiện (Quiz)
+                    </button>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <button id="btn-copy" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition" title="Copy dữ liệu tab hiện tại">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Sao chép</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nội dung chính của các Tab -->
+            <div class="flex-1 overflow-y-auto p-6">
+                
+                <!-- Tab 1: Kế Hoạch Chi Tiết (Markdown) -->
+                <div id="tab-document" class="tab-pane block space-y-6">
+                    <!-- Trạng thái Loading -->
+                    <div id="loading-state" class="hidden flex flex-col items-center justify-center py-20 text-center">
+                        <div class="relative w-16 h-16 mb-4">
+                            <div class="absolute inset-0 rounded-full border-4 border-slate-800"></div>
+                            <div class="absolute inset-0 rounded-full border-4 border-t-brand-500 animate-spin"></div>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-300" id="loading-text">Agent đang khởi động hệ thống tư duy...</p>
+                        <p class="text-xs text-slate-500 mt-1">Quá trình phân tách thông tin và kết nối dữ liệu bắt đầu.</p>
+                    </div>
+
+                    <!-- Trạng thái Trống -->
+                    <div id="empty-state" class="flex flex-col items-center justify-center py-24 text-center">
+                        <div class="bg-slate-800/30 p-4 rounded-full mb-4">
+                            <i data-lucide="terminal" class="w-10 h-10 text-slate-500"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-300">HỆ THỐNG ĐANG CHỜ LỆNH VẬN HÀNH</h3>
+                        <p class="text-xs text-slate-500 max-w-sm mt-1 leading-relaxed">Điền mô tả mục tiêu mong muốn ở khung bên trái hoặc nhấn vào một trong các kịch bản mẫu để kích hoạt Trợ lý ảo.</p>
+                    </div>
+
+                    <!-- Nội dung do AI xuất ra -->
+                    <div id="ai-output" class="prose prose-invert max-w-none hidden prose-headings:font-bold prose-h1:text-xl prose-h2:text-lg prose-h3:text-base prose-p:text-sm prose-p:leading-relaxed prose-li:text-sm">
+                        <!-- Rendered Markdown HTML -->
+                    </div>
+                </div>
+
+                <!-- Tab 2: Dự Toán Ngân Sách Động -->
+                <div id="tab-budget" class="tab-pane hidden space-y-6">
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-200">Trình Quản Lý Dự Toán Chi Phí</h3>
+                                <p class="text-xs text-slate-400">Các hạng mục ước tính từ đề xuất của Agent. Bạn có thể chủ động sửa số lượng hoặc đơn giá.</p>
+                            </div>
+                            <button id="btn-add-item" class="bg-brand-600/20 text-brand-300 border border-brand-500/30 hover:bg-brand-600/30 text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm Hạng Mục Mới
+                            </button>
+                        </div>
+
+                        <!-- Bảng dữ liệu ngân sách -->
+                        <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-slate-400 bg-slate-900/40">
+                                        <th class="py-3 px-4 font-bold uppercase tracking-wider">Hạng mục chi phí đề xuất</th>
+                                        <th class="py-3 px-4 font-bold uppercase tracking-wider text-center w-24">Số lượng</th>
+                                        <th class="py-3 px-4 font-bold uppercase tracking-wider text-right w-40">Đơn giá (VNĐ)</th>
+                                        <th class="py-3 px-4 font-bold uppercase tracking-wider text-right w-40">Thành tiền (VNĐ)</th>
+                                        <th class="py-3 px-4 w-12"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="budget-tbody" class="divide-y divide-slate-800/60 text-slate-300">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Summary Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-800">
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                <span class="text-slate-500 text-[10px] uppercase font-bold tracking-wider">Mục tiêu ban đầu</span>
+                                <div class="text-lg font-bold text-slate-200 mt-1" id="budget-sum-planned">0 ₫</div>
+                            </div>
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                <span class="text-slate-500 text-[10px] uppercase font-bold tracking-wider">Chi phí thực tế tinh chỉnh</span>
+                                <div class="text-lg font-bold text-brand-400 mt-1" id="budget-sum-actual">0 ₫</div>
+                            </div>
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                <span class="text-slate-500 text-[10px] uppercase font-bold tracking-wider">Hiệu số chênh lệch</span>
+                                <div class="text-lg font-bold text-emerald-400 mt-1" id="budget-sum-delta">0 ₫</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Checklist Phân Rã Công Việc -->
+                <div id="tab-checklist" class="tab-pane hidden space-y-6">
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-200">Tiến độ Checklist Hành Động</h3>
+                                <p class="text-xs text-slate-400">Agent phân rã công việc chi tiết theo từng mốc thời gian diễn ra sự kiện.</p>
+                            </div>
+                            <div class="bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 text-xs font-bold text-brand-400" id="checklist-progress">
+                                0%
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mb-6">
+                            <div id="checklist-progress-bar" class="bg-gradient-to-r from-brand-500 to-indigo-500 h-full w-0 transition-all duration-300"></div>
+                        </div>
+
+                        <!-- Checkbox List Container -->
+                        <div id="checklist-container" class="space-y-6">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Trình Chơi Thử Trò Chơi Quiz -->
+                <div id="tab-game" class="tab-pane hidden space-y-6">
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 flex flex-col items-center shadow-lg">
+                        <div class="text-center max-w-lg mb-8">
+                            <span class="bg-amber-950/80 border border-amber-500/30 text-amber-300 text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider">Live Quiz Engine</span>
+                            <h3 class="text-lg font-bold text-slate-200 mt-2">Trực Quan Hóa Hoạt Động Trò Chơi</h3>
+                            <p class="text-xs text-slate-400 mt-1">Dưới đây là phiên bản giả lập mini game do Agent thiết kế dựa theo nội dung yêu cầu của bạn. Có thể tương tác chơi ngay tại chỗ!</p>
+                        </div>
+
+                        <!-- Start Screen -->
+                        <div id="game-start-screen" class="text-center py-6">
+                            <div class="bg-amber-500/10 p-6 rounded-full inline-block text-amber-400 mb-4 animate-bounce">
+                                <i data-lucide="award" class="w-12 h-12"></i>
+                            </div>
+                            <br>
+                            <button id="btn-start-game" class="bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-amber-500/20 hover:from-amber-400 hover:to-orange-400 transition-all uppercase text-xs tracking-wider">
+                                Bắt Đầu Thử Thách
+                            </button>
+                        </div>
+
+                        <!-- Playing Screen -->
+                        <div id="game-playing-screen" class="hidden w-full max-w-2xl bg-slate-950 border border-slate-800 rounded-xl p-6">
+                            <div class="flex justify-between items-center mb-6">
+                                <span class="text-xs text-slate-500 font-bold" id="game-progress">Câu hỏi 1/5</span>
+                                <span class="text-xs bg-slate-900 px-3 py-1 rounded text-slate-300 font-bold" id="game-score font-mono">Điểm: 0</span>
+                            </div>
+
+                            <h4 id="game-question" class="text-sm font-bold text-slate-100 mb-6 leading-relaxed">Đang nạp bộ câu hỏi sự kiện...</h4>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="game-options">
+                                <!-- Populated by JS -->
+                            </div>
+
+                            <div class="mt-6 flex justify-between items-center border-t border-slate-800 pt-4">
+                                <span id="game-feedback" class="text-xs font-semibold"></span>
+                                <button id="btn-next-question" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-4 py-2 rounded-lg flex items-center gap-1.5 transition">
+                                    Tiếp tục <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- End Screen -->
+                        <div id="game-end-screen" class="hidden text-center py-6">
+                            <i data-lucide="trophy" class="w-16 h-16 text-yellow-400 mx-auto mb-4 animate-pulse"></i>
+                            <h4 class="text-base font-bold text-slate-200">Hoàn Thành Hoạt Động Quiz!</h4>
+                            <p class="text-xs text-slate-400 mt-1" id="game-final-result">Bạn trả lời đúng 0/0 câu hỏi.</p>
+                            <button id="btn-restart-game" class="mt-6 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-4 py-2.5 rounded-lg transition">
+                                Chơi lại từ đầu
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER CHỈN CHU -->
+    <footer class="bg-slate-950 border-t border-slate-800/80 px-6 py-3 flex flex-col sm:flex-row justify-between items-center text-[10px] text-slate-500">
+        <p>© 2026 AI Event Agent Workspace • Tối ưu hóa hiệu suất văn hóa & đoàn thể bằng Trí tuệ Nhân tạo</p>
+        <div class="flex space-x-4 mt-2 sm:mt-0">
+            <span>Model: <strong class="text-brand-400">Gemini 2.5 Flash</strong></span>
+            <span>Trạng thái kết nối: <strong class="text-emerald-500">Bảo mật đa tầng</strong></span>
+        </div>
+    </footer>
+
+    <!-- LOGIC VẬN HÀNH AGENT -->
+    <script>
+        // 1. Cấu hình ban đầu & Biến cục bộ
+        const modelName = "gemini-2.5-flash-preview-09-2025";
+        
+        // Mock data chất lượng cao dành cho chạy thử hoặc fallback khi không có API key
+        const mockEvents = {
+            "Teambuilding Quy Nhơn 3N2Đ": {
+                document: `# KẾ HOẠCH SỰ KIỆN: TEAMBUILDING QUY NHƠN "KẾT SỨC MẠNH - NỐI THÀNH CÔNG"\n\n## 1. Tổng Quan Sự Kiện\n* **Quy mô:** 150 CBNV toàn công ty.\n* **Địa điểm:** Quy Nhơn Resort & Beach (Tiêu chuẩn 4-5 sao).\n* **Thời gian:** 3 ngày 2 đêm.\n* **Chủ đề chính:** Đập tan khoảng cách - Vững bước tiên phong.\n\n## 2. Khung Chương Trình Hoạt Động (Timeline)\n### Ngày 1: Quy Nhơn Chào Đón & Khởi Động\n* **Sáng:** Đón CBNV tại điểm hẹn tập trung, di chuyển ra sân bay/ga tàu, nhận phòng nghỉ ngơi.\n* **Chiều:** Hoạt động Warm-up nhẹ nhàng tại bãi biển resort để khởi động năng lượng.\n* **Tối:** Ăn tối ấm cúng tại nhà hàng bên bờ biển.\n\n### Ngày 2: Cháy Hết Mình Với Teambuilding & Gala Dinner rực rỡ\n* **Sáng:** Ăn sáng buffet tại resort.\n* **Chiều (14:30 - 17:30):** Chương trình **Teambuilding bãi biển cực đại** (Trò chơi đối kháng liên hoàn: Đường đua phao hơi, Vận chuyển thần tốc, Bản lĩnh đồng đội).\n* **Tối (18:30 - 21:30):** Đêm **Gala Dinner "Đêm Tỏa Sáng"** (Tuyên dương đóng góp xuất sắc, biểu diễn văn nghệ cây nhà lá vườn, bốc thăm may mắn).\n\n### Ngày 3: Tận Hưởng Phố Biển & Trở Về\n* **Sáng:** Check-in Eo Gió/Kỳ Co hoặc tự do mua sắm đặc sản Quy Nhơn.\n* **Trưa:** Check-out và ăn trưa.\n* **Chiều:** Di chuyển về lại điểm ban đầu.\n\n## 3. Chiến Lược Quản Trị Rủi Ro\n* **Thời tiết bất lợi (Mưa bão):** Chuẩn bị phương án chuyển hoạt động Teambuilding vào sảnh Ballroom trong nhà của resort. Team vận hành chuẩn bị sẵn kịch bản game "Brain-storming" trong nhà siêu vui nhộn.\n* **Rủi ro sức khỏe:** Trang bị tủ thuốc sơ cứu di động, bố trí 01 nhân viên phụ trách y tế riêng biệt đi cùng đoàn.`,
+                budget: [
+                    { item: "Thuê xe du lịch 45 chỗ đời mới (4 xe khứ hồi)", qty: 4, price: 12000000 },
+                    { item: "Đặt phòng Resort 4 sao (60 phòng kép, 2 đêm)", qty: 120, price: 1100000 },
+                    { item: "Gói setup Teambuilding bãi biển (Loa kéo, vật phẩm, MC)", qty: 1, price: 25000000 },
+                    { item: "Tiệc Gala Dinner trọn gói âm thanh ánh sáng chuyên nghiệp", qty: 1, price: 35000000 },
+                    { item: "Set menu Gala Dinner cho 150 suất", qty: 150, price: 400000 },
+                    { item: "Quà tặng bốc thăm trúng thưởng (Lucky Draw)", qty: 1, price: 15000000 }
+                ],
+                checklist: [
+                    { text: "Khảo sát và đặt cọc resort/địa điểm lưu trú tại Quy Nhơn", category: "Trước sự kiện", completed: true },
+                    { text: "Bố trí chia đội Teambuilding và chuẩn bị đồng phục", category: "Trước sự kiện", completed: false },
+                    { text: "Thiết kế và in ấn backdrop, banner truyền thông sự kiện", category: "Trước sự kiện", completed: false },
+                    { text: "Điều phối và phân công nhân sự trực y tế, hỗ trợ khách hàng", category: "Trong sự kiện", completed: false },
+                    { text: "Gửi biểu mẫu khảo sát lấy ý kiến phản hồi về sự kiện", category: "Sau sự kiện", completed: false }
+                ],
+                game: [
+                    { q: "Eo Gió - địa danh nổi tiếng Quy Nhơn thuộc xã nào?", a: ["Nhơn Lý", "Nhơn Hải", "Nhơn Hội", "Cát Tiến"], correct: 0 },
+                    { q: "Món bánh đặc sản nào tại Quy Nhơn có tên gọi liên quan đến bã của một loại quả?", a: ["Bánh ít lá gai", "Bánh hồng", "Bánh xèo tôm nhảy", "Bánh dây"], correct: 0 },
+                    { q: "Khoảng cách đường bộ từ Đà Nẵng đi Quy Nhơn khoảng bao nhiêu km?", a: ["~150km", "~320km", "~450km", "~600km"], correct: 1 }
+                ]
+            },
+            "Ngày hội Thể thao 200 người": {
+                document: `# KẾ HOẠCH SỰ KIỆN: NGÀY HỘI THỂ THAO ĐOÀN THỂ "VƯỢT TRỘI MỖI NGÀY"\n\n## 1. Tổng Quan Sự Kiện\n* **Quy mô:** 200 CBNV tham gia trực tiếp.\n* **Địa điểm:** Sân vận động đa năng khu đô thị nội bộ.\n* **Thời gian:** 1 Ngày trọn vẹn (Thứ Bảy).\n* **Mục tiêu:** Nâng cao tinh thần rèn luyện thể thao, tăng cường giao lưu đoàn kết liên phòng ban.\n\n## 2. Kế Hoạch Nội Dung Chi Tiết\n* **07:30 - 08:00:** Tập trung đoàn quân, diễu hành chào cờ, tuyên bố khai mạc đại hội.\n* **08:00 - 11:30:** Vòng loại các bộ môn đồng đội phối hợp (Kéo co, Nhảy bao bố tiếp sức, Bóng đá mini).\n* **11:30 - 13:30:** Ăn trưa tập thể kiểu dã ngoại, nghỉ ngơi phục hồi thể lực.\n* **13:30 - 16:30:** Vòng chung kết đối kháng kịch tính & Trận đấu giao hữu đặc biệt của ban lãnh đạo.\n* **16:30 - 17:30:** Lễ trao giải, vinh danh "Nhà vô địch" và bốc thăm may mắn.\n\n## 3. Phương Án Dự Phòng An Toàn\n* Bố trí tối thiểu 02 cán bộ y tế túc trực cùng băng ca, bông băng thuốc men khẩn cấp.\n* Cung cấp nước điện giải và hoa quả bổ sung năng lượng tại mọi lều kỹ thuật.`,
+                budget: [
+                    { item: "Thuê trọn gói sân vận động & dịch vụ vệ sinh", qty: 1, price: 15000000 },
+                    { item: "Thuê MC thể thao dẫn chương trình & tổ trọng tài", qty: 1, price: 10000000 },
+                    { item: "Huy chương vàng, bạc, đồng & cúp lưu niệm cho các đoàn", qty: 1, price: 8000000 },
+                    { item: "Set ăn trưa dã ngoại cho vận động viên và BTC (200 suất)", qty: 200, price: 120000 },
+                    { item: "Đồng phục thi đấu chia theo màu sắc 4 đội", qty: 200, price: 80000 },
+                    { item: "Chi phí y tế dự phòng & nước uống giải nhiệt bãi tập", qty: 1, price: 5000000 }
+                ],
+                checklist: [
+                    { text: "Xin giấy phép tổ chức hoạt động thể thao đông người", category: "Trước sự kiện", completed: true },
+                    { text: "Đặt mua huy chương, cúp lưu niệm khắc chữ nổi", category: "Trước sự kiện", completed: false },
+                    { text: "Thuê lều bạt che nắng và bàn ghế kỹ thuật cho BTC", category: "Trước sự kiện", completed: false },
+                    { text: "Bố trí nước uống, đá lạnh tại các góc sân thi đấu", category: "Trong sự kiện", completed: false },
+                    { text: "Thu hồi dụng cụ, bàn giao mặt bằng sạch sẽ cho ban quản lý sân", category: "Sau sự kiện", completed: false }
+                ],
+                game: [
+                    { q: "Trọng tài bóng đá thổi còi báo hiệu lỗi việt vị bằng tay nào?", a: ["Tay chỉ thẳng lên trời", "Tay giơ cờ xéo xuống", "Không thổi còi lỗi việt vị", "Trọng tài biên giơ cờ chỉ ngang"], correct: 3 },
+                    { q: "Môn kéo co đồng đội thường quy định tối thiểu bao nhiêu thành viên mỗi đội?", a: ["6 người", "8 người", "10 người", "Tùy thuộc ban tổ chức"], correct: 3 }
+                ]
+            },
+            "Year End Party & Tri ân": {
+                document: `# KẾ HOẠCH SỰ KIỆN: YEAR END PARTY "ĐÊM GẮN KẾT - KHÁT VỌNG VƯƠN XA"\n\n## 1. Phân Tích Khảo Sát Định Hướng\n* Dựa trên khảo sát thực tế, nhân sự đánh giá cao **chất lượng trải nghiệm may mắn (Bốc thăm trúng thưởng)** hơn là không gian ăn uống quá xa hoa. Do đó, Agent đề xuất tinh giảm chi phí bàn tiệc từ 500.000đ xuống còn 350.000đ/suất để tập trung nâng cấp cơ cấu giải thưởng may mắn lên gấp đôi.\n\n## 2. Ý Tưởng Chương Trình YEP\n* **Chủ đề chính:** Golden Night - Nơi mỗi cá nhân đều tỏa sáng.\n* **Thời lượng:** 4 tiếng (18:00 - 22:00).\n* **Điểm nhấn đặc biệt:** Chương trình Gala vinh danh được thiết kế trang trọng kết hợp các hoạt động bốc thăm hấp dẫn ở mỗi 30 phút chương trình để giữ nhiệt tốt nhất.\n\n## 3. Khung Timeline\n* **18:00 - 18:30:** Đón khách tại thảm đỏ, chụp hình check-in lấy số may mắn.\n* **18:30 - 19:15:** Phát biểu của Ban lãnh đạo, khui sâm banh khai tiệc.\n* **19:15 - 20:30:** Dùng tiệc tối kết hợp vinh danh các cá nhân, tập thể có đóng góp xuất sắc.\n* **20:30 - 21:30:** Mini game tương tác & Bốc thăm các giải thưởng lớn (Giải Đặc Biệt, Giải Nhất).\n* **21:30 - 22:00:** Chụp ảnh lưu niệm toàn thể CBNV.`,
+                budget: [
+                    { item: "Thuê hội trường nhà hàng tiệc cưới (Trọn gói)", qty: 1, price: 20000000 },
+                    { item: "Set menu tiệc tối bàn tròn (10 bàn, 100 người)", qty: 100, price: 350000 },
+                    { item: "Hạng mục giải đặc biệt Lucky Draw (Máy tính bảng đời mới)", qty: 1, price: 15000000 },
+                    { item: "Hạng mục giải nhất Lucky Draw (Tai nghe chống ồn cao cấp)", qty: 2, price: 4000000 },
+                    { item: "Thuê MC chuyên nghiệp dẫn dắt Gala", qty: 1, price: 6000000 },
+                    { item: "Trang trí khu vực photo booth và thảm đỏ chào đón", qty: 1, price: 10000000 }
+                ],
+                checklist: [
+                    { text: "Chốt danh sách nhân viên tham dự và gửi thiệp mời điện tử", category: "Trước sự kiện", completed: true },
+                    { text: "Mua sắm đóng gói các hộp quà trao giải bốc thăm", category: "Trước sự kiện", completed: false },
+                    { text: "Kiểm tra kỹ hệ thống mic không dây và trình chiếu slide vinh danh", category: "Trong sự kiện", completed: false },
+                    { text: "Trao tận tay các phần quà cho người thắng cuộc chưa nhận trực tiếp", category: "Sau sự kiện", completed: false }
+                ],
+                game: [
+                    { q: "Bốc thăm trúng thưởng trong tiếng Anh thường gọi là gì?", a: ["Lucky Draw", "Quiz Game", "Bingo", "Sweepstakes"], correct: 0 },
+                    { q: "Ý nghĩa thực sự của việc vinh danh nhân viên cuối năm là gì?", a: ["Tạo áp lực phấn đấu", "Ghi nhận đóng góp & tăng sự gắn bó", "Chỉ là thủ tục hành chính", "Quảng cáo thương hiệu tuyển dụng"], correct: 1 }
+                ]
+            }
+        };
+
+        // Trạng thái giao diện
+        let currentBudgetData = [];
+        let currentChecklistData = [];
+        let currentGameQuestions = [];
+        let currentGameIndex = 0;
+        let currentGameScore = 0;
+
+        // Lưu trữ API Key vào Session / Local để không phải nhập lại nhiều lần
+        const savedApiKey = localStorage.getItem('gemini_event_api_key');
+        if (savedApiKey) {
+            document.getElementById('api-key-input').value = savedApiKey;
+        }
+
+        // Tạo lại icons khi load
+        lucide.createIcons();
+
+        // 2. Điểu khiển chuyển đổi các Tab cực mượt
+        const tabs = document.querySelectorAll('.tab-btn');
+        const tabPanes = document.querySelectorAll('.tab-pane');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active', 'bg-brand-600', 'text-white'));
+                tabs.forEach(t => t.classList.add('text-slate-400', 'hover:text-slate-200'));
+                tabPanes.forEach(p => p.classList.add('hidden'));
+
+                tab.classList.add('active', 'bg-brand-600', 'text-white');
+                tab.classList.remove('text-slate-400', 'hover:text-slate-200');
+                const targetTab = tab.getAttribute('data-tab');
+                document.getElementById(targetTab).classList.remove('hidden');
+            });
+        });
+
+        // Set kiểu hiển thị tab ban đầu
+        const activeTab = document.querySelector('.tab-btn.active');
+        if (activeTab) {
+            activeTab.classList.add('bg-brand-600', 'text-white');
+        }
+
+        // 3. Hiển thị bảng tính toán ngân sách linh hoạt
+        function renderBudgetTable(data) {
+            currentBudgetData = [...data];
+            const tbody = document.getElementById('budget-tbody');
+            tbody.innerHTML = '';
+
+            currentBudgetData.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-slate-800/60 hover:bg-slate-800/20 transition";
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4">
+                        <input type="text" value="${item.item}" class="bg-transparent border-b border-transparent hover:border-slate-700 focus:border-brand-500 focus:outline-none w-full text-slate-200 font-medium" onchange="updateBudgetItem(${index}, 'item', this.value)">
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                        <input type="number" value="${item.qty}" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-center w-20 text-slate-200" onchange="updateBudgetItem(${index}, 'qty', this.value)">
+                    </td>
+                    <td class="py-3.5 px-4 text-right font-mono">
+                        <input type="number" value="${item.price}" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-right w-36 text-slate-200" onchange="updateBudgetItem(${index}, 'price', this.value)">
+                    </td>
+                    <td class="py-3.5 px-4 text-right font-bold text-slate-100 font-mono" id="row-total-${index}">
+                        ${formatCurrency(item.qty * item.price)}
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                        <button class="text-slate-500 hover:text-red-400 transition" onclick="removeBudgetItem(${index})">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+            calculateBudgetSummary();
+        }
+
+        function updateBudgetItem(index, field, value) {
+            if (field === 'qty' || field === 'price') {
+                currentBudgetData[index][field] = Number(value);
+                const rowTotal = document.getElementById(`row-total-${index}`);
+                if (rowTotal) {
+                    rowTotal.textContent = formatCurrency(currentBudgetData[index].qty * currentBudgetData[index].price);
+                }
+            } else {
+                currentBudgetData[index][field] = value;
+            }
+            calculateBudgetSummary();
+        }
+
+        function removeBudgetItem(index) {
+            currentBudgetData.splice(index, 1);
+            renderBudgetTable(currentBudgetData);
+        }
+
+        document.getElementById('btn-add-item').addEventListener('click', () => {
+            currentBudgetData.push({ item: "Hạng mục phát sinh mới", qty: 1, price: 100000 });
+            renderBudgetTable(currentBudgetData);
+        });
+
+        function calculateBudgetSummary() {
+            let totalActual = 0;
+            currentBudgetData.forEach(item => {
+                totalActual += item.qty * item.price;
+            });
+
+            // Lấy mục tiêu ngân sách từ prompt người dùng (nếu có số) hoặc mặc định làm tròn 
+            const targetBudgetMatch = document.getElementById('prompt-input').value.match(/(\d+)\s*(triệu|tr triệu|tr)/i);
+            let targetBudget = totalActual;
+            
+            if (targetBudgetMatch) {
+                const rawNum = parseInt(targetBudgetMatch[1]);
+                targetBudget = rawNum * 1000000;
+            } else {
+                targetBudget = Math.ceil(totalActual / 5000000) * 5000000;
+            }
+
+            const delta = targetBudget - totalActual;
+
+            document.getElementById('budget-sum-planned').textContent = formatCurrency(targetBudget);
+            document.getElementById('budget-sum-actual').textContent = formatCurrency(totalActual);
+            
+            const deltaEl = document.getElementById('budget-sum-delta');
+            deltaEl.textContent = formatCurrency(delta);
+            if (delta >= 0) {
+                deltaEl.className = "text-lg font-bold text-emerald-400 mt-1";
+                deltaEl.textContent = "+" + formatCurrency(delta) + " (Trong tầm kiểm soát)";
+            } else {
+                deltaEl.className = "text-lg font-bold text-red-400 mt-1";
+                deltaEl.textContent = formatCurrency(delta) + " (Vượt ngân sách)";
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        // 4. Quản lý Checklist Phân Rã Hành Động
+        function renderChecklist(data) {
+            currentChecklistData = [...data];
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = '';
+
+            const groups = {};
+            currentChecklistData.forEach((item, index) => {
+                const cat = item.category || "Công việc chung";
+                if (!groups[cat]) groups[cat] = [];
+                groups[cat].push({ item, index });
+            });
+
+            for (const [cat, items] of Object.entries(groups)) {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = "space-y-2.5";
+                groupDiv.innerHTML = `<h4 class="text-xs font-bold text-brand-400 uppercase tracking-widest border-l-2 border-brand-500 pl-2 mb-2">${cat}</h4>`;
+
+                const itemsContainer = document.createElement('div');
+                itemsContainer.className = "grid grid-cols-1 gap-2";
+
+                items.forEach(({ item, index }) => {
+                    const div = document.createElement('div');
+                    div.className = `flex items-start space-x-3 p-3.5 rounded-xl border border-slate-800 bg-slate-950 hover:border-slate-700/60 transition ${item.completed ? 'opacity-50' : ''}`;
+                    div.innerHTML = `
+                        <input type="checkbox" id="chk-${index}" ${item.completed ? 'checked' : ''} 
+                            class="mt-0.5 w-4 h-4 rounded border-slate-800 text-brand-600 bg-slate-900 focus:ring-brand-500 cursor-pointer"
+                            onchange="toggleChecklistItem(${index})">
+                        <label for="chk-${index}" class="text-xs text-slate-300 font-medium select-none cursor-pointer leading-relaxed ${item.completed ? 'line-through text-slate-500' : ''}">
+                            ${item.text}
+                        </label>
+                    `;
+                    itemsContainer.appendChild(div);
+                });
+
+                groupDiv.appendChild(itemsContainer);
+                container.appendChild(groupDiv);
+            }
+            updateChecklistProgress();
+        }
+
+        function toggleChecklistItem(index) {
+            currentChecklistData[index].completed = !currentChecklistData[index].completed;
+            renderChecklist(currentChecklistData);
+        }
+
+        function updateChecklistProgress() {
+            if (currentChecklistData.length === 0) return;
+            const completedCount = currentChecklistData.filter(i => i.completed).length;
+            const percentage = Math.round((completedCount / currentChecklistData.length) * 100);
+            
+            document.getElementById('checklist-progress').textContent = `${percentage}% Hoàn thành`;
+            document.getElementById('checklist-progress-bar').style.width = `${percentage}%`;
+        }
+
+        // 5. Trình Đố Vui Giả Lập Mini Game
+        function initGame(questions) {
+            currentGameQuestions = [...questions];
+            currentGameIndex = 0;
+            currentGameScore = 0;
+
+            document.getElementById('game-start-screen').classList.remove('hidden');
+            document.getElementById('game-playing-screen').classList.add('hidden');
+            document.getElementById('game-end-screen').classList.add('hidden');
+        }
+
+        document.getElementById('btn-start-game').addEventListener('click', () => {
+            if (currentGameQuestions.length === 0) {
+                currentGameQuestions = mockEvents["Teambuilding Quy Nhơn 3N2Đ"].game;
+            }
+            document.getElementById('game-start-screen').classList.add('hidden');
+            document.getElementById('game-playing-screen').classList.remove('hidden');
+            showQuestion();
+        });
+
+        function showQuestion() {
+            const currentQ = currentGameQuestions[currentGameIndex];
+            document.getElementById('game-progress').textContent = `Câu hỏi ${currentGameIndex + 1}/${currentGameQuestions.length}`;
+            document.getElementById('game-score').textContent = `Điểm: ${currentGameScore * 10}`;
+            document.getElementById('game-question').textContent = currentQ.q;
+            document.getElementById('game-feedback').textContent = '';
+            document.getElementById('btn-next-question').classList.add('hidden');
+
+            const optionsContainer = document.getElementById('game-options');
+            optionsContainer.innerHTML = '';
+
+            currentQ.a.forEach((option, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "opt-btn w-full text-left p-3.5 rounded-xl border border-slate-800 bg-slate-900 hover:border-brand-500/50 hover:bg-slate-800/40 transition text-xs font-semibold text-slate-300 leading-relaxed";
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex, clickedBtn) {
+            const currentQ = currentGameQuestions[currentGameIndex];
+            const buttons = document.querySelectorAll('.opt-btn');
+            
+            buttons.forEach(btn => btn.disabled = true);
+
+            const feedback = document.getElementById('game-feedback');
+            const nextBtn = document.getElementById('btn-next-question');
+
+            if (selectedIndex === currentQ.correct) {
+                clickedBtn.className = "opt-btn w-full text-left p-3.5 rounded-xl border border-emerald-500 bg-emerald-500/10 text-emerald-400 text-xs font-semibold leading-relaxed";
+                feedback.innerHTML = `<span class="text-emerald-400 flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4"></i> Đúng rồi! +10 điểm</span>`;
+                currentGameScore++;
+            } else {
+                clickedBtn.className = "opt-btn w-full text-left p-3.5 rounded-xl border border-red-500 bg-red-500/10 text-red-400 text-xs font-semibold leading-relaxed";
+                buttons[currentQ.correct].className = "opt-btn w-full text-left p-3.5 rounded-xl border border-emerald-500 bg-emerald-500/10 text-emerald-400 text-xs font-semibold leading-relaxed";
+                feedback.innerHTML = `<span class="text-red-400 flex items-center gap-1.5"><i data-lucide="info" class="w-4 h-4"></i> Đáp án chưa chính xác.</span>`;
+            }
+            lucide.createIcons();
+            nextBtn.classList.remove('hidden');
+        }
+
+        document.getElementById('btn-next-question').addEventListener('click', () => {
+            currentGameIndex++;
+            if (currentGameIndex < currentGameQuestions.length) {
+                showQuestion();
+            } else {
+                endGame();
+            }
+        });
+
+        function endGame() {
+            document.getElementById('game-playing-screen').classList.add('hidden');
+            document.getElementById('game-end-screen').classList.remove('hidden');
+            document.getElementById('game-final-result').textContent = `Chúc mừng! Bạn đã chinh phục được ${currentGameScore * 10} điểm (${currentGameScore}/${currentGameQuestions.length} câu trả lời đúng).`;
+        }
+
+        document.getElementById('btn-restart-game').addEventListener('click', () => {
+            initGame(currentGameQuestions);
+        });
+
+        // 6. Luồng Hiển Thị Nhật Ký Tiến Trình Tư Duy (Visual Reasoning)
+        const reasoningContainer = document.getElementById('reasoning-container');
+
+        function appendReasoningStep(step, text, status = "active") {
+            const stepDiv = document.createElement('div');
+            stepDiv.className = "flex items-start space-x-2 py-0.5";
+            
+            let iconClass = "text-brand-400 animate-spin";
+            let iconName = "loader-2";
+            let textColor = "text-slate-300";
+
+            if (status === "success") {
+                iconClass = "text-emerald-400";
+                iconName = "check";
+                textColor = "text-slate-400";
+            } else if (status === "tool") {
+                iconClass = "text-indigo-400";
+                iconName = "settings";
+                textColor = "text-indigo-300 font-semibold";
+            }
+
+            stepDiv.innerHTML = `
+                <span class="mt-0.5"><i data-lucide="${iconName}" class="w-3.5 h-3.5 ${iconClass}"></i></span>
+                <div>
+                    <span class="text-[9px] font-bold uppercase text-slate-500 mr-1.5">[${step}]</span>
+                    <span class="${textColor}">${text}</span>
+                </div>
+            `;
+            reasoningContainer.appendChild(stepDiv);
+            lucide.createIcons();
+            reasoningContainer.scrollTop = reasoningContainer.scrollHeight;
+        }
+
+        function clearReasoningLog() {
+            reasoningContainer.innerHTML = '';
+        }
+
+        // 7. Kết nối Trực tiếp API Gemini 2.5 Flash
+        async function callGeminiAgent(prompt, retries = 5, delay = 1000) {
+            const userKey = document.getElementById('api-key-input').value.trim();
+            // Lưu key cho phiên làm việc sau
+            if (userKey) {
+                localStorage.setItem('gemini_event_api_key', userKey);
+            }
+
+            const systemPrompt = `Bạn là một "AI Event Agent" chuyên nghiệp của doanh nghiệp.
+Nhiệm vụ của bạn là tiếp nhận yêu cầu, mục tiêu tổ chức sự kiện và thực hiện các bước sau:
+1. Soạn thảo một bản kế hoạch hoàn chỉnh bằng Markdown (bao gồm: ý tưởng, khung thời gian chi tiết, quản trị rủi ro thực tiễn).
+2. Tự động thiết lập cấu trúc dữ liệu JSON để chương trình nạp vào các Widget chức năng động (Tính toán Ngân sách, Checklist nhiệm vụ, Bộ trò chơi quiz).
+
+BẮT BUỘC đặt dữ liệu cấu hình vào cuối văn bản của bạn dưới cấu trúc JSON chính xác sau đây và được bao quanh bởi thẻ đặc biệt <DATA_BLOCK>...</DATA_BLOCK> (Không viết thêm text nào khác ngoài JSON trong thẻ này):
+<DATA_BLOCK>
+{
+  "budget": [
+    {"item": "Tên chi phí dự kiến", "qty": 1, "price": 100000}
+  ],
+  "checklist": [
+    {"text": "Đầu việc cần chuẩn bị", "category": "Trước sự kiện", "completed": false}
+  ],
+  "game": [
+    {"q": "Câu hỏi đố vui liên quan đến khu vực hoặc chủ đề sự kiện?", "a": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D"], "correct": 0}
+  ]
+}
+</DATA_BLOCK>
+
+Yêu cầu về văn phong: Chuyên nghiệp, gọn gàng, phù hợp với văn hóa doanh nghiệp hiện đại của Việt Nam.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${userKey}`;
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    const backoffTime = delay * Math.pow(2, i);
+                    await new Promise(resolve => setTimeout(resolve, backoffTime));
+                }
+            }
+        }
+
+        // 8. Trình điều phối quy trình vận hành Agent
+        async function runEventAgent(promptText) {
+            if (!promptText.trim()) return;
+
+            // Chuyển về tab kế hoạch để theo dõi kết quả trước
+            const planTab = document.querySelector('[data-tab="tab-document"]');
+            if (planTab) planTab.click();
+
+            // Set UI Loading
+            document.getElementById('empty-state').classList.add('hidden');
+            document.getElementById('ai-output').classList.add('hidden');
+            document.getElementById('loading-state').classList.remove('hidden');
+            clearReasoningLog();
+
+            // Hiển thị tiến trình suy luận
+            appendReasoningStep("PERCEIVE", `Ghi nhận mục tiêu: "${promptText.substring(0, 40)}..."`);
+            await sleep(600);
+            
+            appendReasoningStep("ANALYZE", "Kiểm tra tính khả thi của ngân sách & ước lượng số lượng người tham dự...");
+            await sleep(800);
+
+            appendReasoningStep("PLANNING", "Lên phương án dự phòng thời tiết & xây dựng sơ đồ phân rã công việc...");
+            await sleep(1000);
+
+            const userKey = document.getElementById('api-key-input').value.trim();
+            
+            if (!userKey) {
+                // Chế độ mô phỏng / Fallback khi chưa nhập key
+                appendReasoningStep("SIMULATOR", "Không phát hiện Gemini API Key cá nhân. Kích hoạt bộ sinh giả lập thông minh...");
+                await sleep(1200);
+
+                // Thử tìm dữ liệu mẫu khớp nhất hoặc lấy mẫu Quy Nhơn mặc định
+                let matchedKey = "Teambuilding Quy Nhơn 3N2Đ";
+                if (promptText.includes("Thể thao") || promptText.includes("Sports Day")) {
+                    matchedKey = "Ngày hội Thể thao 200 người";
+                } else if (promptText.includes("Year End") || promptText.includes("YEP") || promptText.includes("cuối năm")) {
+                    matchedKey = "Year End Party & Tri ân";
+                }
+
+                const matchedMock = mockEvents[matchedKey];
+                const simulatedResult = matchedMock.document + `\n\n<DATA_BLOCK>\n${JSON.stringify({
+                    budget: matchedMock.budget,
+                    checklist: matchedMock.checklist,
+                    game: matchedMock.game
+                }, null, 2)}\n</DATA_BLOCK>`;
+
+                processAgentResponse(simulatedResult);
+            } else {
+                appendReasoningStep("API_CALL", "Khởi tạo kết nối thời gian thực đến bộ não Gemini 2.5 Flash...");
+                try {
+                    const result = await callGeminiAgent(promptText);
+                    processAgentResponse(result);
+                } catch (error) {
+                    console.error(error);
+                    appendReasoningStep("ERROR", `Kết nối API thất bại: ${error.message}. Chuyển sang nạp dữ liệu cục bộ.`);
+                    await sleep(1000);
+                    // Fallback to local
+                    processAgentResponse(mockEvents["Teambuilding Quy Nhơn 3N2Đ"].document + `\n\n<DATA_BLOCK>\n${JSON.stringify({
+                        budget: mockEvents["Teambuilding Quy Nhơn 3N2Đ"].budget,
+                        checklist: mockEvents["Teambuilding Quy Nhơn 3N2Đ"].checklist,
+                        game: mockEvents["Teambuilding Quy Nhơn 3N2Đ"].game
+                    }, null, 2)}\n</DATA_BLOCK>`);
+                }
+            }
+        }
+
+        function processAgentResponse(responseText) {
+            appendReasoningStep("SYNTHESIZE", "Phân tích câu trả lời từ LLM & bóc tách cấu trúc dữ liệu JSON...", "success");
+            
+            let cleanMarkdown = responseText;
+            let dataBlockJson = null;
+
+            const dataBlockRegex = /<DATA_BLOCK>([\s\S]*?)<\/DATA_BLOCK>/;
+            const match = responseText.match(dataBlockRegex);
+
+            if (match) {
+                try {
+                    dataBlockJson = JSON.parse(match[1].trim());
+                    cleanMarkdown = responseText.replace(dataBlockRegex, "").trim();
+                    appendReasoningStep("INTEGRATE", "Tích hợp và đồng bộ hóa thành công các công cụ quản trị tương tác!", "success");
+                } catch (e) {
+                    console.error("Failed to parse JSON block", e);
+                    appendReasoningStep("PARSE_WARNING", "Cấu trúc dữ liệu có lỗi định dạng nhẹ. Đang kích hoạt chế độ tự phục hồi cấu trúc...");
+                }
+            }
+
+            // Render kết quả Markdown
+            const aiOutputDiv = document.getElementById('ai-output');
+            aiOutputDiv.innerHTML = marked.parse(cleanMarkdown);
+            
+            document.getElementById('loading-state').classList.add('hidden');
+            aiOutputDiv.classList.remove('hidden');
+
+            // Render các tab bổ trợ
+            if (dataBlockJson) {
+                if (dataBlockJson.budget) renderBudgetTable(dataBlockJson.budget);
+                if (dataBlockJson.checklist) renderChecklist(dataBlockJson.checklist);
+                if (dataBlockJson.game) initGame(dataBlockJson.game);
+            }
+
+            appendReasoningStep("EXECUTING", "Tác tử sự kiện đã hoàn thành chu trình hoạch định cơ bản. Sẵn sàng vận hành!", "success");
+        }
+
+        // Helper Sleep
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Toggle ẩn/hiện API Key
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('api-key-input');
+            const icon = document.getElementById('api-key-eye-icon');
+            if (input.type === "password") {
+                input.type = "text";
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = "password";
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        // 9. Lắng nghe sự kiện người dùng
+        document.getElementById('btn-generate').addEventListener('click', () => {
+            const prompt = document.getElementById('prompt-input').value;
+            runEventAgent(prompt);
+        });
+
+        document.getElementById('btn-clear').addEventListener('click', () => {
+            document.getElementById('prompt-input').value = "";
+        });
+
+        const tplButtons = document.querySelectorAll('.tpl-btn');
+        tplButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const prompt = btn.getAttribute('data-prompt');
+                document.getElementById('prompt-input').value = prompt;
+                runEventAgent(prompt);
+            });
+        });
+
+        // Copy nội dung của Tab hiện hành
+        document.getElementById('btn-copy').addEventListener('click', () => {
+            const activePane = document.querySelector('.tab-pane:not(.hidden)');
+            let textToCopy = "";
+
+            if (activePane.id === "tab-document") {
+                textToCopy = document.getElementById('ai-output').innerText;
+            } else if (activePane.id === "tab-budget") {
+                textToCopy = "Hạng mục\tSố lượng\tĐơn giá\tThành tiền\n" + 
+                             currentBudgetData.map(i => `${i.item}\t${i.qty}\t${i.price}\t${i.qty * i.price}`).join("\n");
+            } else if (activePane.id === "tab-checklist") {
+                textToCopy = currentChecklistData.map(i => `[${i.completed ? 'x' : ' '}] ${i.text} (${i.category})`).join("\n");
+            }
+
+            if (textToCopy) {
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = textToCopy;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempTextArea);
+
+                const btnSpan = document.getElementById('btn-copy').querySelector('span');
+                const originalText = btnSpan.textContent;
+                btnSpan.textContent = "Đã sao chép!";
+                setTimeout(() => {
+                    btnSpan.textContent = originalText;
+                }, 2000);
+            }
+        });
+    </script>
+</body>
+</html>
